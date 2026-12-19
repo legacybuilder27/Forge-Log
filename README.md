@@ -51,7 +51,7 @@ git push -u origin main
 
 1. Open [https://vercel.com/new](https://vercel.com/new).
 2. Import `legacybuilder27/Forge-Log`.
-3. Keep the default build command `npm run build` and output directory `dist`.
+3. If Vercel asks for a framework preset, choose Vite or Other. Keep the build command `npm run build` and output directory `dist`.
 4. Add these environment variables:
 
 | Name | Value |

@@ -119,6 +119,7 @@ export default function App() {
   useEffect(() => {
     saveLocalDraft(draft);
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    if (!authReady || !unlocked) return;
     if (!draft) {
       api.clearDraft().catch(() => undefined);
       return;
@@ -126,7 +127,7 @@ export default function App() {
     saveTimer.current = window.setTimeout(() => {
       api.saveDraft(draft).catch(() => undefined);
     }, 250);
-  }, [draft]);
+  }, [draft, authReady, unlocked]);
 
   const previousFor = async (exerciseIds: Array<number | null>, excludeWorkoutId?: number | null) => {
     const map: Record<number, DraftExercise["previous"]> = {};

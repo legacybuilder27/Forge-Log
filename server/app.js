@@ -59,7 +59,12 @@ const app = express();
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 
-app.use(express.json({ limit: "2mb" }));
+const parseJson = express.json({ limit: "2mb" });
+app.use((req, res, next) => {
+  // Vercel may already parse JSON onto req.body before Express runs.
+  if (req.body !== undefined) return next();
+  parseJson(req, res, next);
+});
 
 app.use(async (req, res, next) => {
   try {
