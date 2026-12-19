@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import MurphTab from "./MurphTab";
+import PinLock from "./PinLock";
 import {
   formatDay,
   formatWhen,
@@ -73,6 +74,9 @@ export default function App() {
   const [sessionOpen, setSessionOpen] = useState(false);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [injections, setInjections] = useState<Injection[]>([]);
+  const [authReady, setAuthReady] = useState(false);
+  const [pinRequired, setPinRequired] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
   const saveTimer = useRef<number | null>(null);
 
   const showToast = (message: string) => {
@@ -88,16 +92,25 @@ export default function App() {
     return data;
   };
 
+  const loadApp = async () => {
+    const data = await refresh();
+    const local = loadLocalDraft();
+    const remote = data.draft?.payload || null;
+    const restored = local || remote;
+    setDraft(restored);
+    setSessionOpen(Boolean(restored));
+  };
+
   useEffect(() => {
     (async () => {
       try {
-        const data = await refresh();
-        const local = loadLocalDraft();
-        const remote = data.draft?.payload || null;
-        const restored = local || remote;
-        setDraft(restored);
-        setSessionOpen(Boolean(restored));
+        const status = await api.authStatus();
+        setPinRequired(status.pinRequired);
+        setUnlocked(status.unlocked);
+        setAuthReady(true);
+        if (status.unlocked) await loadApp();
       } catch (err) {
+        setAuthReady(true);
         setError(err instanceof Error ? err.message : "Failed to load");
       }
     })();
@@ -185,6 +198,30 @@ export default function App() {
     setTab("workout");
   };
 
+  if (!authReady) {
+    return (
+      <div className="app">
+        <div className="card">Loading…</div>
+      </div>
+    );
+  }
+
+  if (pinRequired && !unlocked) {
+    return (
+      <PinLock
+        onUnlocked={async () => {
+          setUnlocked(true);
+          setError("");
+          try {
+            await loadApp();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Failed to load");
+          }
+        }}
+      />
+    );
+  }
+
   if (error) {
     return (
       <div className="app">
@@ -206,6 +243,18 @@ export default function App() {
 
   return (
     <div className="app">
+      {pinRequired && (
+        <button
+          className="btn ghost lock-btn"
+          onClick={async () => {
+            await api.lock();
+            setUnlocked(false);
+            setBoot(null);
+          }}
+        >
+          Lock
+        </button>
+      )}
       {tab === "workout" && (
         draft && sessionOpen ? (
           <ActiveWorkout

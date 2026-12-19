@@ -1,5 +1,6 @@
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, {
+    credentials: "include",
     headers: { "Content-Type": "application/json", ...(options?.headers || {}) },
     ...options,
   });
@@ -18,6 +19,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  authStatus: () =>
+    request<{ pinRequired: boolean; unlocked: boolean }>("/api/auth/status"),
+  unlock: (pin: string) =>
+    request<{ pinRequired: boolean; unlocked: boolean }>("/api/auth/unlock", {
+      method: "POST",
+      body: JSON.stringify({ pin }),
+    }),
+  lock: () =>
+    request<{ pinRequired: boolean; unlocked: boolean }>("/api/auth/lock", {
+      method: "POST",
+    }),
   bootstrap: () => request<import("./types").Bootstrap>("/api/bootstrap"),
   exercises: () => request<import("./types").Exercise[]>("/api/exercises"),
   createExercise: (name: string) =>

@@ -26,6 +26,7 @@ button { cursor: pointer; }
 img { max-width: 100%; }
 
 .app {
+  position: relative;
   min-height: 100dvh;
   max-width: 560px;
   margin: 0 auto;
@@ -335,6 +336,37 @@ textarea { min-height: 84px; resize: vertical; }
   height: 100%;
   background: var(--accent);
 }
+
+.lock-btn {
+  position: absolute;
+  right: 14px;
+  top: calc(12px + var(--safe-top));
+  min-height: 44px;
+  padding: 0 12px;
+}
+.pin-screen { display: flex; align-items: center; }
+.pin-card { width: 100%; text-align: center; }
+.pin-card h1 { margin: 0; }
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  min-height: 18px;
+}
+.pin-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.pin-dots span.on { background: var(--accent); border-color: var(--accent); }
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.pin-pad .btn { min-height: 64px; font-size: 1.3rem; }
+.pin-error { color: var(--danger); margin: 0; }
 
 @media (min-width: 800px) {
   .app { padding-top: 24px; }
