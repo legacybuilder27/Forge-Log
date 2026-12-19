@@ -227,7 +227,7 @@ export default function App() {
     return (
       <div className="app">
         <div className="card">
-          <h2>Could not load Forge Log</h2>
+          <h2>Could not load Lincoln Log</h2>
           <p className="muted">{error}</p>
         </div>
       </div>
@@ -374,7 +374,7 @@ function WorkoutHome({
     <>
       <header className="topbar">
         <div className="brand">
-          <h1>Forge Log</h1>
+          <h1>Lincoln Log</h1>
           <p>Tap a template and start lifting</p>
         </div>
       </header>

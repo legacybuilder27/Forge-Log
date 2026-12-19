@@ -1,4 +1,4 @@
-# Forge Log
+# Lincoln Log
 
 Mobile-first workout, Murph, and injection logger. Dark athletic UI, large tap targets, bottom tabs, and a PWA manifest so it can be added to a phone home screen.
 
@@ -63,7 +63,7 @@ git push -u origin main
 
 5. Deploy.
 
-On the first request, Forge Log creates the tables and default templates in the empty Turso database. Open the Vercel URL, enter `APP_PIN`, and add the site to your phone home screen.
+On the first request, Lincoln Log creates the tables and default templates in the empty Turso database. Open the Vercel URL, enter `APP_PIN`, and add the site to your phone home screen.
 
 `APP_PIN` keeps a signed HttpOnly session cookie for 30 days. Use **Lock** in the app to require the PIN again.
 

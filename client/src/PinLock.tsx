@@ -29,7 +29,7 @@ export default function PinLock({ onUnlocked }: { onUnlocked: () => void }) {
   return (
     <div className="app pin-screen">
       <div className="card stack pin-card">
-        <h1>Forge Log</h1>
+        <h1>Lincoln Log</h1>
         <p className="muted">Enter your PIN to unlock</p>
         <div className="pin-dots" aria-label="PIN entry">
           {Array.from({ length: Math.max(4, pin.length) }).map((_, index) => (

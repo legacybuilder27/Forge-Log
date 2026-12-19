@@ -445,7 +445,7 @@ app.get("/api/export", asyncHandler(async (req, res) => {
 
   if (format === "csv") {
     let body = "";
-    let filename = "forge-log.csv";
+    let filename = "lincoln-log.csv";
     if (kind === "workouts") {
       body = workoutsCsv(workouts);
       filename = "workouts.csv";
@@ -473,7 +473,7 @@ app.get("/api/export", asyncHandler(async (req, res) => {
         murphCsv(murphs).trimEnd(),
         "",
       ].join("\n");
-      filename = "forge-log.csv";
+      filename = "lincoln-log.csv";
     }
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
@@ -489,7 +489,7 @@ app.get("/api/export", asyncHandler(async (req, res) => {
     presets: await listPresets(),
   });
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Content-Disposition", 'attachment; filename="forge-log.json"');
+  res.setHeader("Content-Disposition", 'attachment; filename="lincoln-log.json"');
   res.send(payload);
 }));
 
