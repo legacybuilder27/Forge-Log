@@ -130,7 +130,66 @@ export function injectionsCsv(injections) {
   return toCsv(headers, rows);
 }
 
-export function fullJson({ workouts, injections, templates, exercises, presets }) {
+function formatMs(ms) {
+  if (ms == null || ms === "") return "";
+  const totalSeconds = Math.max(0, Math.round(Number(ms) / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function murphCsv(murphs) {
+  const headers = [
+    "Date",
+    "Day",
+    "Time",
+    "Total Time",
+    "Mile 1",
+    "Calisthenics",
+    "Mile 2",
+    "Vest lb",
+    "Partition",
+    "Rounds",
+    "Pull-ups",
+    "Push-ups",
+    "Squats",
+    "Pull-up Target",
+    "Push-up Target",
+    "Squat Target",
+    "Notes",
+    "Source",
+  ];
+  const rows = murphs.map((murph) => {
+    const parts = localParts(murph.performed_at);
+    return {
+      Date: parts.date,
+      Day: parts.day,
+      Time: parts.time,
+      "Total Time": formatMs(murph.total_ms),
+      "Mile 1": formatMs(murph.mile1_ms),
+      Calisthenics: formatMs(murph.calisthenics_ms),
+      "Mile 2": formatMs(murph.mile2_ms),
+      "Vest lb": murph.vest_lb,
+      Partition: murph.partition,
+      Rounds: murph.rounds_completed ?? "",
+      "Pull-ups": murph.pullups,
+      "Push-ups": murph.pushups,
+      Squats: murph.squats,
+      "Pull-up Target": murph.pullup_target,
+      "Push-up Target": murph.pushup_target,
+      "Squat Target": murph.squat_target,
+      Notes: murph.notes || "",
+      Source: murph.source,
+    };
+  });
+  return toCsv(headers, rows);
+}
+
+export function fullJson({ workouts, injections, templates, exercises, presets, murphs }) {
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
@@ -147,6 +206,7 @@ export function fullJson({ workouts, injections, templates, exercises, presets }
         ),
       ),
       injections,
+      murphs: murphs || [],
       templates,
       exercises,
       presets,

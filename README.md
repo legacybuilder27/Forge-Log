@@ -27,6 +27,7 @@ npm run dev
 - Tap-first set logging with weight/rep steppers, previous-set reference, rest timer, and local draft auto-save
 - Injection logger with presets, Repeat Last, Repeat Day, edit, and delete
 - History, exercise stats, template/exercise manager
-- CSV and JSON export for Workouts, Sets, and Injections
+- Murph tracker with live stopwatch, splits, partitions, vest, PRs, and manual entry
+- CSV and JSON export for Workouts, Sets, Injections, and Murph
 
 This app does not include a custom login screen. When published as a private Grok Build app, access is handled by Grok Build sign-in.

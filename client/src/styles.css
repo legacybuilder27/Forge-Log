@@ -201,7 +201,7 @@ textarea { min-height: 84px; resize: vertical; }
   bottom: 0;
   width: min(560px, 100%);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   padding: 8px 8px calc(8px + var(--safe-bottom));
   background: rgba(11, 13, 16, 0.94);
@@ -212,7 +212,8 @@ textarea { min-height: 84px; resize: vertical; }
   background: transparent;
   color: var(--muted);
   font-weight: 800;
-  font-size: 0.78rem;
+  font-size: 0.62rem;
+  padding: 0 1px;
 }
 .tab.active { color: var(--accent); background: #171d16; }
 
@@ -282,7 +283,61 @@ textarea { min-height: 84px; resize: vertical; }
   font-weight: 700;
 }
 
+.pr-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pr-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+}
+.pr-card strong { display: block; font-size: 1.4rem; margin: 4px 0; }
+.murph-clock {
+  text-align: center;
+  position: sticky;
+  top: calc(8px + var(--safe-top));
+  z-index: 5;
+}
+.murph-clock strong {
+  display: block;
+  font-size: 3rem;
+  letter-spacing: 0.04em;
+  margin: 6px 0 10px;
+}
+.split-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+}
+.rounds-count {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 900;
+}
+.murph-round { min-height: 64px; font-size: 1.2rem; }
+.progress-block { display: grid; gap: 6px; }
+.progress {
+  height: 12px;
+  background: #10151d;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
 @media (min-width: 800px) {
   .app { padding-top: 24px; }
   .template-grid { grid-template-columns: 1fr 1fr; }
+  .pr-grid { grid-template-columns: repeat(3, 1fr); }
 }

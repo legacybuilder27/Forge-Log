@@ -15,14 +15,19 @@ import {
   listPresets,
   listTemplates,
   listWorkouts,
+  listMurph,
+  murphPrs,
   previousSetsForExercise,
   saveDraft,
+  saveMurph,
   saveWorkout,
   seedIfEmpty,
   setSetting,
+  deleteMurph,
+  getMurph,
   withTransaction,
 } from "./db.js";
-import { fullJson, injectionsCsv, setsCsv, workoutsCsv } from "./export.js";
+import { fullJson, injectionsCsv, murphCsv, setsCsv, workoutsCsv } from "./export.js";
 
 seedIfEmpty();
 
@@ -427,6 +432,47 @@ app.delete("/api/draft", (_req, res) => {
   res.json({ ok: true });
 });
 
+app.get("/api/murph", (_req, res) => {
+  res.json(listMurph());
+});
+
+app.get("/api/murph/prs", (_req, res) => {
+  res.json(murphPrs());
+});
+
+app.get("/api/murph/:id", (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return sendError(res, 400, "Invalid Murph id");
+  const murph = getMurph(id);
+  if (!murph) return sendError(res, 404, "Murph workout not found");
+  res.json(murph);
+});
+
+app.post("/api/murph", (req, res) => {
+  try {
+    res.status(201).json(saveMurph(req.body || {}));
+  } catch (error) {
+    sendError(res, 400, error.message);
+  }
+});
+
+app.patch("/api/murph/:id", (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return sendError(res, 400, "Invalid Murph id");
+  try {
+    res.json(saveMurph(req.body || {}, id));
+  } catch (error) {
+    sendError(res, error.message === "Murph workout not found" ? 404 : 400, error.message);
+  }
+});
+
+app.delete("/api/murph/:id", (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) return sendError(res, 400, "Invalid Murph id");
+  deleteMurph(id);
+  res.json({ ok: true });
+});
+
 app.get("/api/settings", (_req, res) => {
   res.json(getSettings());
 });
@@ -443,6 +489,7 @@ app.get("/api/export", (req, res) => {
   const kind = String(req.query.kind || "all");
   const workouts = listWorkouts({ status: "completed" });
   const injections = listInjections();
+  const murphs = listMurph();
 
   if (format === "csv") {
     let body = "";
@@ -456,6 +503,9 @@ app.get("/api/export", (req, res) => {
     } else if (kind === "injections") {
       body = injectionsCsv(injections);
       filename = "injections.csv";
+    } else if (kind === "murph") {
+      body = murphCsv(murphs);
+      filename = "murph.csv";
     } else {
       body = [
         "# Workouts",
@@ -466,6 +516,9 @@ app.get("/api/export", (req, res) => {
         "",
         "# Injections",
         injectionsCsv(injections).trimEnd(),
+        "",
+        "# Murph",
+        murphCsv(murphs).trimEnd(),
         "",
       ].join("\n");
       filename = "forge-log.csv";
@@ -478,6 +531,7 @@ app.get("/api/export", (req, res) => {
   const payload = fullJson({
     workouts,
     injections,
+    murphs,
     templates: listTemplates(),
     exercises: listExercises(),
     presets: listPresets(),

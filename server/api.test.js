@@ -135,6 +135,72 @@ test("logs, edits, repeats, and exports injections", async () => {
   assert.match(text, /Tirzapetide/);
 });
 
+test("starts with empty Murph logs and tracks PRs plus export", async () => {
+  const empty = await api("/api/murph");
+  assert.equal(empty.body.length, 0);
+  const emptyPrs = await api("/api/murph/prs");
+  assert.equal(emptyPrs.body.fastestOverall, null);
+
+  const slow = await api("/api/murph", {
+    method: "POST",
+    body: JSON.stringify({
+      performedAt: "2026-12-18T14:00:00.000Z",
+      totalMs: 50 * 60 * 1000,
+      mile1Ms: 9 * 60 * 1000,
+      calisthenicsMs: 31 * 60 * 1000,
+      mile2Ms: 10 * 60 * 1000,
+      vestLb: 20,
+      partition: "cindy",
+      roundsCompleted: 20,
+      pullups: 100,
+      pushups: 200,
+      squats: 300,
+      notes: "vest",
+      source: "manual",
+    }),
+  });
+  assert.equal(slow.response.status, 201);
+
+  const fast = await api("/api/murph", {
+    method: "POST",
+    body: JSON.stringify({
+      performedAt: "2026-12-19T14:00:00.000Z",
+      totalMs: 42 * 60 * 1000,
+      vestLb: 0,
+      partition: "straight",
+      pullups: 100,
+      pushups: 200,
+      squats: 300,
+      source: "live",
+    }),
+  });
+  assert.equal(fast.response.status, 201);
+
+  const prs = await api("/api/murph/prs");
+  assert.equal(prs.body.fastestOverall.total_ms, 42 * 60 * 1000);
+  assert.equal(prs.body.fastestUnvested.total_ms, 42 * 60 * 1000);
+  assert.equal(prs.body.fastestVest20.total_ms, 50 * 60 * 1000);
+
+  const updated = await api(`/api/murph/${fast.body.id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ notes: "kipping" }),
+  });
+  assert.equal(updated.body.notes, "kipping");
+
+  const csv = await fetch(`http://127.0.0.1:${port}/api/export?format=csv&kind=murph`);
+  const csvText = await csv.text();
+  assert.match(csvText, /Date,Day,Time,Total Time,Mile 1/);
+  assert.match(csvText, /42:00/);
+
+  const json = await fetch(`http://127.0.0.1:${port}/api/export?format=json`);
+  const payload = await json.json();
+  assert.equal(payload.murphs.length, 2);
+
+  await api(`/api/murph/${slow.body.id}`, { method: "DELETE" });
+  const remaining = await api("/api/murph");
+  assert.equal(remaining.body.length, 1);
+});
+
 test("persists and clears an in-progress draft", async () => {
   const draft = { localId: "abc", name: "Lower A", exercises: [] };
   const saved = await api("/api/draft", { method: "PUT", body: JSON.stringify(draft) });

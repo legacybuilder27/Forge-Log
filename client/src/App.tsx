@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import MurphTab from "./MurphTab";
 import {
   formatDay,
   formatWhen,
@@ -245,6 +246,7 @@ export default function App() {
           />
         )
       )}
+      {tab === "murph" && <MurphTab showToast={showToast} />}
       {tab === "injections" && (
         <InjectionsTab
           presets={boot.presets}
@@ -282,6 +284,7 @@ export default function App() {
       <nav className="nav">
         {([
           ["workout", "Workout"],
+          ["murph", "Murph"],
           ["injections", "Injections"],
           ["history", "History"],
           ["templates", "Templates"],
@@ -1130,6 +1133,7 @@ function HistoryTab({
           <button className="chip" onClick={() => download("workouts", "csv")}>Workouts CSV</button>
           <button className="chip" onClick={() => download("sets", "csv")}>Sets CSV</button>
           <button className="chip" onClick={() => download("injections", "csv")}>Injections CSV</button>
+          <button className="chip" onClick={() => download("murph", "csv")}>Murph CSV</button>
           <button className="chip" onClick={() => download("all", "json")}>JSON</button>
         </div>
       </section>

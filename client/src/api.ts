@@ -80,4 +80,17 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(payload),
     }),
+  murphs: () => request<import("./types").MurphWorkout[]>("/api/murph"),
+  murphPrs: () => request<import("./types").MurphPrs>("/api/murph/prs"),
+  saveMurph: (payload: unknown) =>
+    request<import("./types").MurphWorkout>("/api/murph", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateMurph: (id: number, payload: unknown) =>
+    request<import("./types").MurphWorkout>(`/api/murph/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteMurph: (id: number) => request(`/api/murph/${id}`, { method: "DELETE" }),
 };

@@ -87,6 +87,26 @@ db.exec(`
     payload TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS murph_workouts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    performed_at TEXT NOT NULL,
+    total_ms INTEGER NOT NULL,
+    mile1_ms INTEGER,
+    calisthenics_ms INTEGER,
+    mile2_ms INTEGER,
+    vest_lb REAL NOT NULL DEFAULT 0,
+    partition TEXT NOT NULL,
+    rounds_completed INTEGER,
+    pullups INTEGER NOT NULL,
+    pushups INTEGER NOT NULL,
+    squats INTEGER NOT NULL,
+    pullup_target INTEGER NOT NULL DEFAULT 100,
+    pushup_target INTEGER NOT NULL DEFAULT 200,
+    squat_target INTEGER NOT NULL DEFAULT 300,
+    notes TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'live'
+  );
 `);
 
 const SEED_TEMPLATES = [
@@ -504,6 +524,165 @@ export function saveDraft(payload) {
 
 export function clearDraft() {
   db.prepare("DELETE FROM drafts WHERE id = 1").run();
+}
+
+function normalizeMurph(payload, current = null) {
+  const performedAt =
+    payload.performedAt || payload.performed_at || current?.performed_at;
+  const totalMs = Number(
+    payload.totalMs ?? payload.total_ms ?? current?.total_ms,
+  );
+  const vestLb = Number(payload.vestLb ?? payload.vest_lb ?? current?.vest_lb ?? 0);
+  const partition = String(
+    payload.partition ?? current?.partition ?? "straight",
+  ).trim();
+  const pullups = Number(payload.pullups ?? current?.pullups ?? 0);
+  const pushups = Number(payload.pushups ?? current?.pushups ?? 0);
+  const squats = Number(payload.squats ?? current?.squats ?? 0);
+  const pullupTarget = Number(
+    payload.pullupTarget ?? payload.pullup_target ?? current?.pullup_target ?? 100,
+  );
+  const pushupTarget = Number(
+    payload.pushupTarget ?? payload.pushup_target ?? current?.pushup_target ?? 200,
+  );
+  const squatTarget = Number(
+    payload.squatTarget ?? payload.squat_target ?? current?.squat_target ?? 300,
+  );
+  const roundsRaw = payload.roundsCompleted ?? payload.rounds_completed ?? current?.rounds_completed;
+  const mile1 = payload.mile1Ms ?? payload.mile1_ms ?? current?.mile1_ms ?? null;
+  const calisthenics =
+    payload.calisthenicsMs ?? payload.calisthenics_ms ?? current?.calisthenics_ms ?? null;
+  const mile2 = payload.mile2Ms ?? payload.mile2_ms ?? current?.mile2_ms ?? null;
+  const notes = String(payload.notes ?? current?.notes ?? "");
+  const source = String(payload.source ?? current?.source ?? "live");
+
+  if (!performedAt) throw new Error("Date is required");
+  if (!Number.isFinite(totalMs) || totalMs <= 0) {
+    throw new Error("Total time is required");
+  }
+  if (!partition) throw new Error("Partition strategy is required");
+  if (![pullups, pushups, squats, vestLb, pullupTarget, pushupTarget, squatTarget].every(Number.isFinite)) {
+    throw new Error("Murph numbers are invalid");
+  }
+
+  const optionalMs = (value) => {
+    if (value === "" || value == null) return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.round(number) : null;
+  };
+
+  return {
+    performedAt,
+    totalMs: Math.round(totalMs),
+    mile1Ms: optionalMs(mile1),
+    calisthenicsMs: optionalMs(calisthenics),
+    mile2Ms: optionalMs(mile2),
+    vestLb,
+    partition,
+    roundsCompleted:
+      roundsRaw === "" || roundsRaw == null ? null : Number(roundsRaw),
+    pullups: Math.round(pullups),
+    pushups: Math.round(pushups),
+    squats: Math.round(squats),
+    pullupTarget: Math.round(pullupTarget),
+    pushupTarget: Math.round(pushupTarget),
+    squatTarget: Math.round(squatTarget),
+    notes,
+    source,
+  };
+}
+
+export function listMurph() {
+  return db
+    .prepare("SELECT * FROM murph_workouts ORDER BY performed_at DESC, id DESC")
+    .all();
+}
+
+export function getMurph(id) {
+  return db.prepare("SELECT * FROM murph_workouts WHERE id = ?").get(id) || null;
+}
+
+export function saveMurph(payload, existingId = null) {
+  if (existingId) {
+    const current = getMurph(existingId);
+    if (!current) throw new Error("Murph workout not found");
+    const next = normalizeMurph(payload, current);
+    db.prepare(
+      `UPDATE murph_workouts SET
+        performed_at = ?, total_ms = ?, mile1_ms = ?, calisthenics_ms = ?, mile2_ms = ?,
+        vest_lb = ?, partition = ?, rounds_completed = ?, pullups = ?, pushups = ?, squats = ?,
+        pullup_target = ?, pushup_target = ?, squat_target = ?, notes = ?, source = ?
+       WHERE id = ?`,
+    ).run(
+      next.performedAt,
+      next.totalMs,
+      next.mile1Ms,
+      next.calisthenicsMs,
+      next.mile2Ms,
+      next.vestLb,
+      next.partition,
+      next.roundsCompleted,
+      next.pullups,
+      next.pushups,
+      next.squats,
+      next.pullupTarget,
+      next.pushupTarget,
+      next.squatTarget,
+      next.notes,
+      next.source,
+      existingId,
+    );
+    return getMurph(existingId);
+  }
+
+  const next = normalizeMurph(payload);
+  const result = db
+    .prepare(
+      `INSERT INTO murph_workouts (
+        performed_at, total_ms, mile1_ms, calisthenics_ms, mile2_ms, vest_lb, partition,
+        rounds_completed, pullups, pushups, squats, pullup_target, pushup_target, squat_target,
+        notes, source
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      next.performedAt,
+      next.totalMs,
+      next.mile1Ms,
+      next.calisthenicsMs,
+      next.mile2Ms,
+      next.vestLb,
+      next.partition,
+      next.roundsCompleted,
+      next.pullups,
+      next.pushups,
+      next.squats,
+      next.pullupTarget,
+      next.pushupTarget,
+      next.squatTarget,
+      next.notes,
+      next.source,
+    );
+  return getMurph(Number(result.lastInsertRowid));
+}
+
+export function deleteMurph(id) {
+  db.prepare("DELETE FROM murph_workouts WHERE id = ?").run(id);
+}
+
+function fastest(rows) {
+  return rows.reduce((best, row) => {
+    if (!best || row.total_ms < best.total_ms) return row;
+    return best;
+  }, null);
+}
+
+export function murphPrs() {
+  const rows = listMurph();
+  return {
+    fastestOverall: fastest(rows),
+    fastestVest20: fastest(rows.filter((row) => Number(row.vest_lb) === 20)),
+    fastestUnvested: fastest(rows.filter((row) => Number(row.vest_lb) === 0)),
+  };
 }
 
 export { dbPath };
